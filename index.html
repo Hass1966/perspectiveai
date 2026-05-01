@@ -1,0 +1,1823 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Perspective AI - Critical Discourse Analysis Platform</title>
+    <link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:wght@400;600;700&family=Source+Sans+3:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            /* Oxford Burgundy & Cream palette */
+            --primary: #7C2D12;
+            --primary-light: #991B1B;
+            --accent: #EA580C;
+            --accent-light: #F97316;
+            --bg: #FBF8F3;
+            --card-bg: #F5F1E8;
+            --border: #E7DFD3;
+            --text: #292524;
+            --text-muted: #57534E;
+            --success: #15803D;
+            --warning: #B45309;
+            --cream: #FEFDFB;
+        }
+
+        body {
+            font-family: 'Source Sans 3', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.7;
+            overflow-x: hidden;
+        }
+
+        /* Subtle background texture */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(circle at 20% 30%, rgba(124, 45, 18, 0.03) 0%, transparent 50%),
+                radial-gradient(circle at 80% 70%, rgba(234, 88, 12, 0.03) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 2rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Header */
+        header {
+            padding: 3rem 0 2rem;
+            border-bottom: 2px solid var(--border);
+            margin-bottom: 3rem;
+        }
+
+        .logo {
+            display: flex;
+            align-items: flex-start;
+            gap: 1.5rem;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        .logo-icon {
+            width: 64px;
+            height: 64px;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 2rem;
+            color: white;
+            box-shadow: 0 4px 20px rgba(124, 45, 18, 0.2);
+            flex-shrink: 0;
+        }
+
+        .logo-text {
+            flex: 1;
+            min-width: 280px;
+        }
+
+        h1 {
+            font-family: 'Crimson Pro', serif;
+            font-size: clamp(2rem, 5vw, 3.5rem);
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            color: var(--primary);
+            line-height: 1.2;
+        }
+
+        .subtitle {
+            font-size: clamp(1.125rem, 3vw, 1.5rem);
+            color: var(--text-muted);
+            font-weight: 400;
+            margin-bottom: 0.5rem;
+        }
+
+        .tagline {
+            font-size: clamp(0.9rem, 2.5vw, 1.125rem);
+            color: var(--accent);
+            font-weight: 400;
+            font-style: italic;
+        }
+
+        /* Navigation */
+        nav {
+            display: flex;
+            gap: clamp(1rem, 3vw, 2rem);
+            margin-top: 1.5rem;
+            border-top: 1px solid var(--border);
+            padding-top: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        nav a {
+            color: var(--text-muted);
+            text-decoration: none;
+            font-weight: 600;
+            font-size: clamp(0.875rem, 2vw, 1rem);
+            transition: color 0.3s;
+            position: relative;
+            padding-bottom: 4px;
+        }
+
+        nav a:hover {
+            color: var(--primary);
+        }
+
+        nav a::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--primary);
+            transition: width 0.3s;
+        }
+
+        nav a:hover::after {
+            width: 100%;
+        }
+
+        /* Section */
+        section {
+            margin-bottom: clamp(4rem, 8vw, 6rem);
+            opacity: 0;
+            animation: fadeInUp 0.8s forwards;
+        }
+
+        section:nth-child(1) { animation-delay: 0.1s; }
+        section:nth-child(2) { animation-delay: 0.2s; }
+        section:nth-child(3) { animation-delay: 0.3s; }
+        section:nth-child(4) { animation-delay: 0.4s; }
+        section:nth-child(5) { animation-delay: 0.5s; }
+        section:nth-child(6) { animation-delay: 0.6s; }
+        section:nth-child(7) { animation-delay: 0.7s; }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        h2 {
+            font-family: 'Crimson Pro', serif;
+            font-size: clamp(1.875rem, 4vw, 2.5rem);
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+            color: var(--primary);
+            position: relative;
+            display: inline-block;
+        }
+
+        h2::after {
+            content: '';
+            position: absolute;
+            bottom: -8px;
+            left: 0;
+            width: 60%;
+            height: 3px;
+            background: linear-gradient(90deg, var(--primary), var(--accent));
+        }
+
+        h3 {
+            font-family: 'Crimson Pro', serif;
+            font-size: clamp(1.375rem, 3vw, 1.75rem);
+            font-weight: 600;
+            margin: 2rem 0 1rem;
+            color: var(--primary);
+        }
+
+        h4 {
+            font-size: clamp(1.125rem, 2.5vw, 1.25rem);
+            font-weight: 600;
+            margin-bottom: 0.75rem;
+            color: var(--text);
+        }
+
+        /* Cards */
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+            gap: clamp(1rem, 3vw, 2rem);
+            margin-top: 2rem;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: clamp(1.25rem, 3vw, 2rem);
+            transition: all 0.3s;
+            box-shadow: 0 2px 8px rgba(124, 45, 18, 0.04);
+        }
+
+        .card:hover {
+            border-color: var(--primary);
+            transform: translateY(-4px);
+            box-shadow: 0 8px 24px rgba(124, 45, 18, 0.12);
+        }
+
+        .card-icon {
+            width: 48px;
+            height: 48px;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 1rem;
+            font-size: 1.5rem;
+        }
+
+        .card p {
+            color: var(--text-muted);
+            line-height: 1.7;
+            font-size: clamp(0.9rem, 2vw, 1rem);
+        }
+
+        /* Tech Stack */
+        .tech-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+            gap: clamp(1rem, 2.5vw, 1.5rem);
+            margin-top: 2rem;
+        }
+
+        .tech-item {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-left: 3px solid var(--primary);
+            border-radius: 8px;
+            padding: clamp(1rem, 2.5vw, 1.5rem);
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .tech-label {
+            font-size: clamp(0.75rem, 1.8vw, 0.875rem);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--accent);
+            font-weight: 600;
+        }
+
+        .tech-value {
+            font-size: clamp(1rem, 2.2vw, 1.125rem);
+            font-weight: 600;
+            font-family: 'JetBrains Mono', monospace;
+            color: var(--text);
+        }
+
+        .tech-desc {
+            font-size: clamp(0.85rem, 2vw, 0.9rem);
+            color: var(--text-muted);
+            margin-top: 0.5rem;
+            line-height: 1.6;
+        }
+
+        /* Lenses */
+        .lenses-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+            gap: clamp(1rem, 2.5vw, 1.5rem);
+            margin-top: 2rem;
+        }
+
+        .lens-item {
+            background: var(--card-bg);
+            border-left: 3px solid var(--primary);
+            padding: clamp(1rem, 2.5vw, 1.5rem);
+            border-radius: 8px;
+            border: 1px solid var(--border);
+        }
+
+        .lens-number {
+            display: inline-block;
+            background: var(--primary);
+            color: white;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            text-align: center;
+            line-height: 32px;
+            font-weight: 700;
+            margin-right: 0.75rem;
+            font-size: 0.9rem;
+        }
+
+        .lens-name {
+            font-weight: 600;
+            font-size: clamp(1rem, 2.2vw, 1.1rem);
+            display: inline;
+            color: var(--text);
+        }
+
+        .lens-desc {
+            color: var(--text-muted);
+            margin-top: 0.75rem;
+            padding-left: 2.5rem;
+            font-size: clamp(0.9rem, 2vw, 0.95rem);
+            line-height: 1.6;
+        }
+
+        /* Architecture Diagrams */
+        .diagram-container {
+            background: var(--cream);
+            border: 2px solid var(--border);
+            border-radius: 16px;
+            padding: clamp(1.5rem, 4vw, 3rem);
+            margin: 2rem 0;
+            overflow-x: auto;
+        }
+
+        .diagram {
+            min-width: 800px;
+            width: 100%;
+            height: auto;
+        }
+
+        .diagram-tabs {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            border-bottom: 2px solid var(--border);
+            flex-wrap: wrap;
+        }
+
+        .diagram-tab {
+            padding: 0.75rem 1.5rem;
+            background: none;
+            border: none;
+            font-family: 'Source Sans 3', sans-serif;
+            font-size: clamp(0.9rem, 2vw, 1rem);
+            font-weight: 600;
+            color: var(--text-muted);
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s;
+            position: relative;
+            top: 2px;
+        }
+
+        .diagram-tab.active {
+            color: var(--primary);
+            border-bottom-color: var(--primary);
+        }
+
+        .diagram-tab:hover {
+            color: var(--primary);
+        }
+
+        .diagram-content {
+            display: none;
+        }
+
+        .diagram-content.active {
+            display: block;
+        }
+
+        /* Code blocks */
+        code {
+            font-family: 'JetBrains Mono', monospace;
+            background: var(--card-bg);
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.875em;
+            color: var(--accent);
+        }
+
+        pre {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: clamp(1rem, 3vw, 1.5rem);
+            overflow-x: auto;
+            margin: 1.5rem 0;
+            font-size: clamp(0.8rem, 1.8vw, 0.9rem);
+            line-height: 1.6;
+        }
+
+        pre code {
+            background: none;
+            padding: 0;
+            color: var(--text);
+        }
+
+        /* Badges */
+        .badge {
+            display: inline-block;
+            padding: 0.4rem 0.9rem;
+            background: var(--primary);
+            color: white;
+            border-radius: 20px;
+            font-size: clamp(0.75rem, 1.8vw, 0.875rem);
+            font-weight: 600;
+            margin-right: 0.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .badge.accent {
+            background: var(--accent);
+        }
+
+        .badge.success {
+            background: var(--success);
+        }
+
+        .badge.outline {
+            background: transparent;
+            border: 2px solid var(--primary);
+            color: var(--primary);
+        }
+
+        /* Metrics */
+        .metrics {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+            gap: clamp(1rem, 3vw, 2rem);
+            margin: 2rem 0;
+        }
+
+        .metric {
+            text-align: center;
+            padding: 1rem;
+        }
+
+        .metric-value {
+            font-family: 'Crimson Pro', serif;
+            font-size: clamp(2.5rem, 6vw, 3rem);
+            font-weight: 700;
+            color: var(--primary);
+            line-height: 1;
+        }
+
+        .metric-label {
+            font-size: clamp(0.875rem, 2vw, 1rem);
+            color: var(--text-muted);
+            margin-top: 0.5rem;
+        }
+
+        /* Deployment modes */
+        .deployment-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(min(100%, 350px), 1fr));
+            gap: clamp(1rem, 3vw, 2rem);
+            margin-top: 2rem;
+        }
+
+        .deployment-card {
+            background: var(--card-bg);
+            border: 2px solid var(--border);
+            border-radius: 16px;
+            padding: clamp(1.25rem, 3vw, 2rem);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .deployment-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary), var(--accent));
+        }
+
+        .deployment-card.private::before {
+            background: linear-gradient(90deg, var(--success), #16A34A);
+        }
+
+        .deployment-tag {
+            display: inline-block;
+            padding: 0.35rem 0.85rem;
+            background: var(--primary);
+            color: white;
+            border-radius: 12px;
+            font-size: clamp(0.7rem, 1.6vw, 0.75rem);
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 1rem;
+        }
+
+        .deployment-tag.private {
+            background: var(--success);
+        }
+
+        ul {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        ul li {
+            padding-left: 1.5rem;
+            position: relative;
+            margin-bottom: 0.75rem;
+            color: var(--text-muted);
+            font-size: clamp(0.9rem, 2vw, 0.95rem);
+            line-height: 1.6;
+        }
+
+        ul li::before {
+            content: '→';
+            position: absolute;
+            left: 0;
+            color: var(--primary);
+            font-weight: 700;
+        }
+
+        /* V2 Enhancement Card */
+        .v2-card {
+            background: linear-gradient(135deg, #FFF9F5 0%, #FFF4ED 100%);
+            border: 2px dashed var(--accent);
+            border-radius: 16px;
+            padding: clamp(1.5rem, 4vw, 2.5rem);
+            margin: 2rem 0;
+        }
+
+        .v2-badge {
+            display: inline-block;
+            background: var(--accent);
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-weight: 700;
+            font-size: clamp(0.8rem, 1.8vw, 0.9rem);
+            margin-bottom: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        /* Footer */
+        footer {
+            border-top: 2px solid var(--border);
+            padding: clamp(2rem, 4vw, 3rem) 0;
+            margin-top: clamp(4rem, 8vw, 6rem);
+            text-align: center;
+            color: var(--text-muted);
+        }
+
+        footer p {
+            font-size: clamp(0.875rem, 2vw, 1rem);
+            line-height: 1.8;
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .container {
+                padding: 0 1rem;
+            }
+
+            header {
+                padding: 2rem 0 1.5rem;
+            }
+
+            .logo {
+                flex-direction: column;
+                align-items: center;
+                text-align: center;
+            }
+
+            nav {
+                justify-content: center;
+            }
+
+            .diagram {
+                min-width: 600px;
+            }
+
+            .lens-desc {
+                padding-left: 0;
+                margin-top: 0.5rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .diagram {
+                min-width: 500px;
+            }
+        }
+
+        /* Print styles */
+        @media print {
+            body {
+                background: white;
+            }
+
+            .diagram-container {
+                break-inside: avoid;
+            }
+
+            section {
+                break-inside: avoid;
+            }
+        }
+
+        /* Highlight box for important info */
+        .highlight-box {
+            background: linear-gradient(135deg, #FFF9F5 0%, #FEF3E2 100%);
+            border-left: 4px solid var(--accent);
+            padding: clamp(1rem, 3vw, 1.5rem);
+            margin: 2rem 0;
+            border-radius: 8px;
+        }
+
+        .highlight-box h4 {
+            color: var(--primary);
+            margin-top: 0;
+        }
+
+        /* Orchestration detail styles */
+        .orchestration-flow {
+            background: var(--cream);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: clamp(1rem, 3vw, 2rem);
+            margin: 1.5rem 0;
+        }
+
+        .flow-step {
+            display: flex;
+            gap: 1rem;
+            align-items: flex-start;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1.5rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .flow-step:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+
+        .step-number {
+            background: var(--primary);
+            color: white;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            flex-shrink: 0;
+            font-size: 0.9rem;
+        }
+
+        .step-content h5 {
+            font-size: clamp(1rem, 2.2vw, 1.125rem);
+            margin-bottom: 0.5rem;
+            color: var(--text);
+        }
+
+        .step-content p {
+            color: var(--text-muted);
+            font-size: clamp(0.9rem, 2vw, 0.95rem);
+            line-height: 1.6;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">
+                <div class="logo-icon">Ψ</div>
+                <div class="logo-text">
+                    <h1>Perspective AI</h1>
+                    <p class="subtitle">Agentic Critical Discourse Analysis Platform</p>
+                    <p class="tagline">Revealing the hidden assumptions, power dynamics, and framing biases embedded in any text</p>
+                </div>
+            </div>
+            
+            <nav>
+                <a href="#overview">Overview</a>
+                <a href="#architecture">Architecture</a>
+                <a href="#orchestration">Orchestration</a>
+                <a href="#tech-stack">Technology</a>
+                <a href="#lenses">Framework</a>
+                <a href="#ml-roadmap">ML Roadmap</a>
+                <a href="#deployment">Deployment</a>
+            </nav>
+        </header>
+
+        <main>
+            <!-- Overview -->
+            <section id="overview">
+                <h2>What is Perspective AI?</h2>
+                <p style="font-size: clamp(1.125rem, 2.5vw, 1.25rem); line-height: 1.8; color: var(--text); margin-bottom: 2rem;">
+                    Perspective AI is a production-grade agentic AI system that performs critical discourse analysis on any input text—news articles, legal documents, financial reports, or social media content. It automates the kind of deep critical reading that typically requires years of training in linguistics and media studies, exposing how language choices shape perception, hide responsibility, and privilege certain viewpoints over others.
+                </p>
+
+                <div class="metrics">
+                    <div class="metric">
+                        <div class="metric-value">10</div>
+                        <div class="metric-label">Analytical Lenses</div>
+                    </div>
+                    <div class="metric">
+                        <div class="metric-value">4</div>
+                        <div class="metric-label">Analysis Layers</div>
+                    </div>
+                    <div class="metric">
+                        <div class="metric-value">3</div>
+                        <div class="metric-label">Specialist Agents</div>
+                    </div>
+                    <div class="metric">
+                        <div class="metric-value">2</div>
+                        <div class="metric-label">Deployment Modes</div>
+                    </div>
+                </div>
+
+                <h3>Core Capabilities</h3>
+                <div class="card-grid">
+                    <div class="card">
+                        <div class="card-icon">🔍</div>
+                        <h4>Presupposition Detection</h4>
+                        <p>Identifies hidden assumptions smuggled through word choice—like "restore" implying something was lost, or "stopped polluting" admitting guilt without stating it.</p>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-icon">⚖️</div>
+                        <h4>Power Hierarchy Mapping</h4>
+                        <p>Analyzes who gets to be the subject (doer) versus object (done-to), active versus passive voice, and modal verbs to reveal implicit hierarchies.</p>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-icon">🎯</div>
+                        <h4>Strategic Omission Analysis</h4>
+                        <p>Detects what's NOT said—the WHO, WHY, and HOW that's been strategically removed to shape interpretation.</p>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-icon">🔄</div>
+                        <h4>Contradiction Detection</h4>
+                        <p>Cross-references statements across time via vector memory to surface internal or historical self-contradictions from the same source.</p>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-icon">📝</div>
+                        <h4>Alternative Framing Generation</h4>
+                        <p>Produces alternative framings using the same facts but different linguistic choices, showing how else the story could have been told.</p>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-icon">📊</div>
+                        <h4>Multidimensional Scoring</h4>
+                        <p>Provides a composite "Bullshit Score" across Factual Accuracy, Omission Severity, Manipulation Intensity, and Contradiction Index.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Architecture - Level 1 -->
+            <section id="architecture">
+                <h2>System Architecture</h2>
+                
+                <div class="diagram-tabs">
+                    <button class="diagram-tab active" onclick="switchDiagram('level1')">Level 1: System Overview</button>
+                    <button class="diagram-tab" onclick="switchDiagram('orchestration')">Level 2: Orchestration Detail</button>
+                    <button class="diagram-tab" onclick="switchDiagram('rag')">Level 2: RAG Pipeline</button>
+                    <button class="diagram-tab" onclick="switchDiagram('analysis')">Level 2: Analysis Engine</button>
+                </div>
+
+                <!-- Level 1: System Overview -->
+                <div id="level1" class="diagram-content active">
+                    <div class="diagram-container">
+                        <svg class="diagram" viewBox="0 0 1200 900" xmlns="http://www.w3.org/2000/svg">
+                            <defs>
+                                <linearGradient id="grad1" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" style="stop-color:#7C2D12;stop-opacity:1" />
+                                    <stop offset="100%" style="stop-color:#EA580C;stop-opacity:1" />
+                                </linearGradient>
+                                <linearGradient id="grad2" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" style="stop-color:#15803D;stop-opacity:1" />
+                                    <stop offset="100%" style="stop-color:#16A34A;stop-opacity:1" />
+                                </linearGradient>
+                                <filter id="shadow">
+                                    <feDropShadow dx="0" dy="2" stdDeviation="4" flood-opacity="0.2"/>
+                                </filter>
+                            </defs>
+
+                            <rect width="1200" height="900" fill="#FBF8F3"/>
+                            
+                            <text x="600" y="40" text-anchor="middle" fill="#292524" font-family="Crimson Pro" font-size="28" font-weight="700">Perspective AI - System Architecture (Level 1)</text>
+
+                            <!-- Frontend Layer -->
+                            <rect x="50" y="80" width="1100" height="100" rx="12" fill="#F5F1E8" stroke="#E7DFD3" stroke-width="2" filter="url(#shadow)"/>
+                            <text x="600" y="110" text-anchor="middle" fill="#7C2D12" font-family="Source Sans 3" font-size="18" font-weight="700">FRONTEND LAYER</text>
+                            <text x="600" y="135" text-anchor="middle" fill="#57534E" font-family="JetBrains Mono" font-size="14">React 18 + TypeScript • Tailwind CSS • React Query</text>
+                            <text x="600" y="160" text-anchor="middle" fill="#57534E" font-size="13">Document Upload • Real-time Visualization • Historical Dashboard • Results Explorer</text>
+
+                            <!-- API Gateway -->
+                            <rect x="450" y="220" width="300" height="80" rx="12" fill="url(#grad1)" opacity="0.95" filter="url(#shadow)"/>
+                            <text x="600" y="250" text-anchor="middle" fill="white" font-family="Source Sans 3" font-size="17" font-weight="700">API GATEWAY</text>
+                            <text x="600" y="272" text-anchor="middle" fill="white" font-family="JetBrains Mono" font-size="13">FastAPI • Python 3.11</text>
+                            <text x="600" y="290" text-anchor="middle" fill="white" font-size="12">Auth • Rate Limiting • Request Routing</text>
+
+                            <!-- Orchestration Layer -->
+                            <rect x="50" y="340" width="1100" height="130" rx="12" fill="#F5F1E8" stroke="#7C2D12" stroke-width="2" filter="url(#shadow)"/>
+                            <text x="600" y="370" text-anchor="middle" fill="#EA580C" font-family="Source Sans 3" font-size="18" font-weight="700">ORCHESTRATION LAYER</text>
+                            <text x="600" y="392" text-anchor="middle" fill="#57534E" font-family="JetBrains Mono" font-size="14">LangChain • LangGraph State Machine</text>
+
+                            <!-- Three Agents -->
+                            <rect x="80" y="410" width="310" height="50" rx="8" fill="#FEFDFB" stroke="#7C2D12" stroke-width="1.5"/>
+                            <text x="235" y="440" text-anchor="middle" fill="#292524" font-size="14" font-weight="600">Framing Detection Agent</text>
+
+                            <rect x="445" y="410" width="310" height="50" rx="8" fill="#FEFDFB" stroke="#7C2D12" stroke-width="1.5"/>
+                            <text x="600" y="440" text-anchor="middle" fill="#292524" font-size="14" font-weight="600">Bias Excavation Agent</text>
+
+                            <rect x="810" y="410" width="310" height="50" rx="8" fill="#FEFDFB" stroke="#7C2D12" stroke-width="1.5"/>
+                            <text x="965" y="440" text-anchor="middle" fill="#292524" font-size="14" font-weight="600">Counter-Narrative Agent</text>
+
+                            <!-- AWS Lambda -->
+                            <rect x="400" y="510" width="400" height="70" rx="12" fill="#FF9900" opacity="0.85" filter="url(#shadow)"/>
+                            <text x="600" y="538" text-anchor="middle" fill="white" font-family="Source Sans 3" font-size="16" font-weight="700">AWS LAMBDA FUNCTIONS</text>
+                            <text x="600" y="560" text-anchor="middle" fill="white" font-size="13">Serverless Compute • Event-Driven Processing</text>
+                            <text x="600" y="575" text-anchor="middle" fill="white" font-size="12">AWS Step Functions - Multi-Step Workflow Orchestration</text>
+
+                            <!-- Analysis Engine -->
+                            <rect x="50" y="620" width="1100" height="120" rx="12" fill="#F5F1E8" stroke="#EA580C" stroke-width="2" filter="url(#shadow)"/>
+                            <text x="600" y="650" text-anchor="middle" fill="#15803D" font-family="Source Sans 3" font-size="18" font-weight="700">4-LAYER ANALYSIS ENGINE</text>
+                            <text x="600" y="672" text-anchor="middle" fill="#57534E" font-family="JetBrains Mono" font-size="13">spaCy NLP • Custom Lexicons • Pattern Matching • NetworkX</text>
+                            
+                            <!-- Four layers -->
+                            <rect x="80" y="690" width="240" height="40" rx="6" fill="#FEFDFB" stroke="#7C2D12" stroke-width="1"/>
+                            <text x="200" y="715" text-anchor="middle" fill="#292524" font-size="13" font-weight="600">1. Syntactic Analysis</text>
+
+                            <rect x="350" y="690" width="240" height="40" rx="6" fill="#FEFDFB" stroke="#7C2D12" stroke-width="1"/>
+                            <text x="470" y="715" text-anchor="middle" fill="#292524" font-size="13" font-weight="600">2. Semantic Parsing</text>
+
+                            <rect x="620" y="690" width="240" height="40" rx="6" fill="#FEFDFB" stroke="#7C2D12" stroke-width="1"/>
+                            <text x="740" y="715" text-anchor="middle" fill="#292524" font-size="13" font-weight="600">3. Discourse Patterns</text>
+
+                            <rect x="890" y="690" width="240" height="40" rx="6" fill="#FEFDFB" stroke="#7C2D12" stroke-width="1"/>
+                            <text x="1010" y="715" text-anchor="middle" fill="#292524" font-size="13" font-weight="600">4. Critical Synthesis</text>
+
+                            <!-- Data Layer -->
+                            <rect x="50" y="780" width="520" height="80" rx="12" fill="#FEFDFB" stroke="#7C2D12" stroke-width="2" filter="url(#shadow)"/>
+                            <text x="310" y="808" text-anchor="middle" fill="#EA580C" font-family="Source Sans 3" font-size="16" font-weight="700">VECTOR DATABASE</text>
+                            <text x="310" y="828" text-anchor="middle" fill="#57534E" font-family="JetBrains Mono" font-size="13">Qdrant</text>
+                            <text x="310" y="848" text-anchor="middle" fill="#57534E" font-size="12">Temporal Memory • Contradiction Detection • RAG</text>
+
+                            <rect x="630" y="780" width="520" height="80" rx="12" fill="#FEFDFB" stroke="#15803D" stroke-width="2" filter="url(#shadow)"/>
+                            <text x="890" y="808" text-anchor="middle" fill="#15803D" font-family="Source Sans 3" font-size="16" font-weight="700">RELATIONAL DATABASE</text>
+                            <text x="890" y="828" text-anchor="middle" fill="#57534E" font-family="JetBrains Mono" font-size="13">PostgreSQL 15</text>
+                            <text x="890" y="848" text-anchor="middle" fill="#57534E" font-size="12">User Data • Analysis Results • Audit Trails</text>
+
+                            <!-- Arrows -->
+                            <path d="M 600 180 L 600 220" stroke="#7C2D12" stroke-width="3" fill="none" marker-end="url(#arrowhead)"/>
+                            <path d="M 600 300 L 600 340" stroke="#7C2D12" stroke-width="3" fill="none" marker-end="url(#arrowhead)"/>
+                            <path d="M 600 470 L 600 510" stroke="#7C2D12" stroke-width="3" fill="none" marker-end="url(#arrowhead)"/>
+                            <path d="M 600 580 L 600 620" stroke="#7C2D12" stroke-width="3" fill="none" marker-end="url(#arrowhead)"/>
+                            <path d="M 600 740 L 600 780" stroke="#7C2D12" stroke-width="3" fill="none" marker-end="url(#arrowhead)"/>
+
+                            <defs>
+                                <marker id="arrowhead" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto">
+                                    <polygon points="0 0, 10 5, 0 10" fill="#7C2D12"/>
+                                </marker>
+                            </defs>
+
+                            <!-- LLM Side Boxes -->
+                            <rect x="20" y="320" width="200" height="100" rx="10" fill="url(#grad1)" opacity="0.8" filter="url(#shadow)"/>
+                            <text x="120" y="350" text-anchor="middle" fill="white" font-family="Source Sans 3" font-size="14" font-weight="700">SaaS Mode LLMs</text>
+                            <text x="120" y="372" text-anchor="middle" fill="white" font-size="12">Claude Sonnet 4</text>
+                            <text x="120" y="390" text-anchor="middle" fill="white" font-size="12">GPT-4 Turbo</text>
+                            <text x="120" y="408" text-anchor="middle" fill="white" font-size="11" font-style="italic">Multi-LLM Ensemble</text>
+
+                            <rect x="980" y="320" width="200" height="100" rx="10" fill="url(#grad2)" opacity="0.8" filter="url(#shadow)"/>
+                            <text x="1080" y="350" text-anchor="middle" fill="white" font-family="Source Sans 3" font-size="14" font-weight="700">Private Mode LLMs</text>
+                            <text x="1080" y="372" text-anchor="middle" fill="white" font-size="12">Ollama</text>
+                            <text x="1080" y="390" text-anchor="middle" fill="white" font-size="12">Mistral • Llama 3</text>
+                            <text x="1080" y="408" text-anchor="middle" fill="white" font-size="11" font-style="italic">On-Premise Inference</text>
+
+                            <!-- Connection lines -->
+                            <path d="M 220 370 L 445 400" stroke="#7C2D12" stroke-width="2" stroke-dasharray="5,5" fill="none" opacity="0.6"/>
+                            <path d="M 980 370 L 755 400" stroke="#15803D" stroke-width="2" stroke-dasharray="5,5" fill="none" opacity="0.6"/>
+                        </svg>
+                    </div>
+                </div>
+
+                <!-- Level 2: Orchestration Detail -->
+                <div id="orchestration" class="diagram-content">
+                    <div class="diagram-container">
+                        <svg class="diagram" viewBox="0 0 1200 800" xmlns="http://www.w3.org/2000/svg">
+                            <rect width="1200" height="800" fill="#FBF8F3"/>
+                            
+                            <text x="600" y="40" text-anchor="middle" fill="#292524" font-family="Crimson Pro" font-size="28" font-weight="700">LangGraph Orchestration Architecture (Level 2)</text>
+
+                            <!-- State Manager -->
+                            <rect x="450" y="80" width="300" height="70" rx="12" fill="url(#grad1)" opacity="0.95" filter="url(#shadow)"/>
+                            <text x="600" y="108" text-anchor="middle" fill="white" font-family="Source Sans 3" font-size="17" font-weight="700">STATE MANAGER</text>
+                            <text x="600" y="128" text-anchor="middle" fill="white" font-family="JetBrains Mono" font-size="13">LangGraph StateGraph</text>
+                            <text x="600" y="143" text-anchor="middle" fill="white" font-size="11">Manages conversation state & agent coordination</text>
+
+                            <!-- Input Node -->
+                            <rect x="500" y="190" width="200" height="50" rx="8" fill="#F5F1E8" stroke="#7C2D12" stroke-width="2"/>
+                            <text x="600" y="220" text-anchor="middle" fill="#292524" font-size="14" font-weight="600">Input Processing Node</text>
+
+                            <!-- Router -->
+                            <path d="M 600 240 L 600 280" stroke="#7C2D12" stroke-width="2" marker-end="url(#arrowhead)"/>
+                            <circle cx="600" cy="305" r="35" fill="#EA580C" opacity="0.9"/>
+                            <text x="600" y="312" text-anchor="middle" fill="white" font-size="13" font-weight="700">Router</text>
+
+                            <!-- Three Agent Branches -->
+                            <path d="M 565 315 L 235 380" stroke="#7C2D12" stroke-width="2" stroke-dasharray="3,3"/>
+                            <path d="M 600 340 L 600 380" stroke="#7C2D12" stroke-width="2"/>
+                            <path d="M 635 315 L 965 380" stroke="#7C2D12" stroke-width="2" stroke-dasharray="3,3"/>
+
+                            <!-- Agent 1: Framing Detection -->
+                            <rect x="50" y="380" width="370" height="120" rx="10" fill="#F5F1E8" stroke="#7C2D12" stroke-width="2" filter="url(#shadow)"/>
+                            <text x="235" y="408" text-anchor="middle" fill="#7C2D12" font-size="15" font-weight="700">Agent 1: Framing Detection</text>
+                            <text x="235" y="428" text-anchor="middle" fill="#57534E" font-family="JetBrains Mono" font-size="11">LangChain AgentExecutor</text>
+                            
+                            <rect x="70" y="440" width="330" height="50" rx="6" fill="#FEFDFB"/>
+                            <text x="235" y="458" text-anchor="middle" fill="#292524" font-size="11" font-weight="600">Tools: spaCy parser, collocation analyzer</text>
+                            <text x="235" y="474" text-anchor="middle" fill="#57534E" font-size="10">Detects: word pairing patterns, frame construction</text>
+
+                            <!-- Agent 2: Bias Excavation -->
+                            <rect x="465" y="380" width="370" height="120" rx="10" fill="#F5F1E8" stroke="#7C2D12" stroke-width="2" filter="url(#shadow)"/>
+                            <text x="650" y="408" text-anchor="middle" fill="#7C2D12" font-size="15" font-weight="700">Agent 2: Bias Excavation</text>
+                            <text x="650" y="428" text-anchor="middle" fill="#57534E" font-family="JetBrains Mono" font-size="11">LangChain AgentExecutor</text>
+                            
+                            <rect x="485" y="440" width="330" height="50" rx="6" fill="#FEFDFB"/>
+                            <text x="650" y="458" text-anchor="middle" fill="#292524" font-size="11" font-weight="600">Tools: presupposition detector, voice analyzer</text>
+                            <text x="650" y="474" text-anchor="middle" fill="#57534E" font-size="10">Detects: hidden assumptions, power dynamics</text>
+
+                            <!-- Agent 3: Counter-Narrative -->
+                            <rect x="880" y="380" width="290" height="120" rx="10" fill="#F5F1E8" stroke="#7C2D12" stroke-width="2" filter="url(#shadow)"/>
+                            <text x="1025" y="408" text-anchor="middle" fill="#7C2D12" font-size="15" font-weight="700">Agent 3: Counter-Narrative</text>
+                            <text x="1025" y="428" text-anchor="middle" fill="#57534E" font-family="JetBrains Mono" font-size="11">LangChain AgentExecutor</text>
+                            
+                            <rect x="900" y="440" width="250" height="50" rx="6" fill="#FEFDFB"/>
+                            <text x="1025" y="458" text-anchor="middle" fill="#292524" font-size="11" font-weight="600">Tools: LLM rewriter, fact checker</text>
+                            <text x="1025" y="474" text-anchor="middle" fill="#57534E" font-size="10">Generates: alternative framings</text>
+
+                            <!-- Convergence arrows -->
+                            <path d="M 235 500 L 600 560" stroke="#7C2D12" stroke-width="2" stroke-dasharray="3,3" marker-end="url(#arrowhead)"/>
+                            <path d="M 650 500 L 600 560" stroke="#7C2D12" stroke-width="2" marker-end="url(#arrowhead)"/>
+                            <path d="M 1025 500 L 600 560" stroke="#7C2D12" stroke-width="2" stroke-dasharray="3,3" marker-end="url(#arrowhead)"/>
+
+                            <!-- Synthesis Node -->
+                            <rect x="400" y="560" width="400" height="80" rx="10" fill="#15803D" opacity="0.9" filter="url(#shadow)"/>
+                            <text x="600" y="588" text-anchor="middle" fill="white" font-family="Source Sans 3" font-size="16" font-weight="700">SYNTHESIS NODE</text>
+                            <text x="600" y="608" text-anchor="middle" fill="white" font-family="JetBrains Mono" font-size="12">Conditional Edge Logic</text>
+                            <text x="600" y="626" text-anchor="middle" fill="white" font-size="11">Merges agent outputs → Generates final analysis + BS Score</text>
+
+                            <!-- Output Node -->
+                            <path d="M 600 640 L 600 680" stroke="#15803D" stroke-width="2" marker-end="url(#arrowoutput)"/>
+                            <rect x="450" y="680" width="300" height="60" rx="10" fill="#F5F1E8" stroke="#15803D" stroke-width="2"/>
+                            <text x="600" y="705" text-anchor="middle" fill="#292524" font-family="Source Sans 3" font-size="15" font-weight="700">OUTPUT NODE</text>
+                            <text x="600" y="725" text-anchor="middle" fill="#57534E" font-size="12">Structured Response + Metadata</text>
+
+                            <defs>
+                                <marker id="arrowoutput" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto">
+                                    <polygon points="0 0, 10 5, 0 10" fill="#15803D"/>
+                                </marker>
+                            </defs>
+
+                            <!-- State Management Box -->
+                            <rect x="50" y="560" width="300" height="180" rx="10" fill="#FFF9F5" stroke="#EA580C" stroke-width="2" stroke-dasharray="5,5" filter="url(#shadow)"/>
+                            <text x="200" y="588" text-anchor="middle" fill="#EA580C" font-family="Source Sans 3" font-size="14" font-weight="700">Shared State Schema</text>
+                            <text x="200" y="610" text-anchor="middle" fill="#57534E" font-family="JetBrains Mono" font-size="11">TypedDict[</text>
+                            <text x="70" y="630" fill="#57534E" font-family="JetBrains Mono" font-size="10">  input_text: str</text>
+                            <text x="70" y="648" fill="#57534E" font-family="JetBrains Mono" font-size="10">  framing_results: Dict</text>
+                            <text x="70" y="666" fill="#57534E" font-family="JetBrains Mono" font-size="10">  bias_results: Dict</text>
+                            <text x="70" y="684" fill="#57534E" font-family="JetBrains Mono" font-size="10">  counter_narrative: str</text>
+                            <text x="70" y="702" fill="#57534E" font-family="JetBrains Mono" font-size="10">  lenses_fired: List[int]</text>
+                            <text x="70" y="720" fill="#57534E" font-family="JetBrains Mono" font-size="10">  bullshit_score: float</text>
+                            <text x="200" y="735" text-anchor="middle" fill="#57534E" font-family="JetBrains Mono" font-size="11">]</text>
+                        </svg>
+                    </div>
+
+                    <div class="orchestration-flow">
+                        <h4 style="margin-bottom: 1.5rem; color: var(--primary);">LangGraph Execution Flow</h4>
+                        
+                        <div class="flow-step">
+                            <div class="step-number">1</div>
+                            <div class="step-content">
+                                <h5>State Initialization</h5>
+                                <p>LangGraph creates a TypedDict state object containing input text and empty result containers. This state persists across all agent invocations.</p>
+                            </div>
+                        </div>
+
+                        <div class="flow-step">
+                            <div class="step-number">2</div>
+                            <div class="step-content">
+                                <h5>Router Decision</h5>
+                                <p>Conditional edge logic examines input length and complexity, routing to parallel agent execution or sequential processing based on document characteristics.</p>
+                            </div>
+                        </div>
+
+                        <div class="flow-step">
+                            <div class="step-number">3</div>
+                            <div class="step-content">
+                                <h5>Agent Execution</h5>
+                                <p>Each agent (implemented as LangChain AgentExecutor) runs with access to specialized tools. Agents update their portion of the shared state independently.</p>
+                            </div>
+                        </div>
+
+                        <div class="flow-step">
+                            <div class="step-number">4</div>
+                            <div class="step-content">
+                                <h5>Synthesis & Scoring</h5>
+                                <p>The synthesis node receives the populated state, applies the 10-lens framework, generates the Bullshit Score composite rating, and produces the final structured output.</p>
+                            </div>
+                        </div>
+
+                        <div class="flow-step">
+                            <div class="step-number">5</div>
+                            <div class="step-content">
+                                <h5>Error Handling & Retry</h5>
+                                <p>LangGraph's built-in retry logic handles LLM timeouts and agent failures. State checkpointing enables resumption from the last successful node.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Level 2: RAG Pipeline -->
+                <div id="rag" class="diagram-content">
+                    <div class="diagram-container">
+                        <svg class="diagram" viewBox="0 0 1200 850" xmlns="http://www.w3.org/2000/svg">
+                            <rect width="1200" height="850" fill="#FBF8F3"/>
+                            
+                            <text x="600" y="40" text-anchor="middle" fill="#292524" font-family="Crimson Pro" font-size="28" font-weight="700">RAG Pipeline - Temporal Contradiction Detection (Level 2)</text>
+
+                            <!-- Document Ingestion -->
+                            <rect x="400" y="80" width="400" height="70" rx="12" fill="#F5F1E8" stroke="#7C2D12" stroke-width="2" filter="url(#shadow)"/>
+                            <text x="600" y="108" text-anchor="middle" fill="#7C2D12" font-family="Source Sans 3" font-size="16" font-weight="700">1. DOCUMENT INGESTION</text>
+                            <text x="600" y="128" text-anchor="middle" fill="#57534E" font-size="12">PDF/DOCX/HTML extraction + metadata tagging</text>
+                            <text x="600" y="143" text-anchor="middle" fill="#57534E" font-family="JetBrains Mono" font-size="11">(source, timestamp, author, publication)</text>
+
+                            <path d="M 600 150 L 600 180" stroke="#7C2D12" stroke-width="2" marker-end="url(#arrowhead)"/>
+
+                            <!-- Chunking Strategy -->
+                            <rect x="400" y="180" width="400" height="70" rx="12" fill="#F5F1E8" stroke="#7C2D12" stroke-width="2" filter="url(#shadow)"/>
+                            <text x="600" y="208" text-anchor="middle" fill="#7C2D12" font-family="Source Sans 3" font-size="16" font-weight="700">2. SEMANTIC CHUNKING</text>
+                            <text x="600" y="228" text-anchor="middle" fill="#57534E" font-size="12">Preserve context boundaries • 500-token chunks with 50-token overlap</text>
+                            <text x="600" y="243" text-anchor="middle" fill="#57534E" font-family="JetBrains Mono" font-size="11">LangChain RecursiveCharacterTextSplitter</text>
+
+                            <path d="M 600 250 L 600 280" stroke="#7C2D12" stroke-width="2" marker-end="url(#arrowhead)"/>
+
+                            <!-- Embedding Creation -->
+                            <rect x="400" y="280" width="400" height="70" rx="12" fill="#F5F1E8" stroke="#EA580C" stroke-width="2" filter="url(#shadow)"/>
+                            <text x="600" y="308" text-anchor="middle" fill="#EA580C" font-family="Source Sans 3" font-size="16" font-weight="700">3. EMBEDDING GENERATION</text>
+                            <text x="600" y="328" text-anchor="middle" fill="#57534E" font-family="JetBrains Mono" font-size="12">sentence-transformers/all-MiniLM-L6-v2</text>
+                            <text x="600" y="343" text-anchor="middle" fill="#57534E" font-size="11">384-dimensional dense vectors</text>
+
+                            <path d="M 600 350 L 600 380" stroke="#7C2D12" stroke-width="2" marker-end="url(#arrowhead)"/>
+
+                            <!-- Vector Storage -->
+                            <rect x="400" y="380" width="400" height="80" rx="12" fill="url(#grad1)" opacity="0.95" filter="url(#shadow)"/>
+                            <text x="600" y="410" text-anchor="middle" fill="white" font-family="Source Sans 3" font-size="17" font-weight="700">4. QDRANT VECTOR STORE</text>
+                            <text x="600" y="432" text-anchor="middle" fill="white" font-family="JetBrains Mono" font-size="12">Collection: "discourse_memory"</text>
+                            <text x="600" y="448" text-anchor="middle" fill="white" font-size="11">Indexed by: cosine similarity</text>
+
+                            <!-- Query Flow -->
+                            <path d="M 600 460 L 600 500" stroke="#EA580C" stroke-width="3" stroke-dasharray="5,5"/>
+                            <text x="700" y="485" fill="#EA580C" font-size="13" font-weight="700" font-style="italic">↓ Query Time ↓</text>
+
+                            <!-- Query Processing -->
+                            <rect x="400" y="500" width="400" height="70" rx="12" fill="#F5F1E8" stroke="#15803D" stroke-width="2" filter="url(#shadow)"/>
+                            <text x="600" y="528" text-anchor="middle" fill="#15803D" font-family="Source Sans 3" font-size="16" font-weight="700">5. HYBRID SEARCH</text>
+                            <text x="600" y="548" text-anchor="middle" fill="#57534E" font-size="12">Semantic (vector) + Keyword (BM25) fusion</text>
+                            <text x="600" y="563" text-anchor="middle" fill="#57534E" font-family="JetBrains Mono" font-size="11">Filter by source metadata for contradiction detection</text>
+
+                            <path d="M 600 570 L 600 600" stroke="#15803D" stroke-width="2" marker-end="url(#arrowgreen)"/>
+
+                            <!-- Reranking -->
+                            <rect x="400" y="600" width="400" height="70" rx="12" fill="#F5F1E8" stroke="#15803D" stroke-width="2" filter="url(#shadow)"/>
+                            <text x="600" y="628" text-anchor="middle" fill="#15803D" font-family="Source Sans 3" font-size="16" font-weight="700">6. CROSS-ENCODER RERANKING</text>
+                            <text x="600" y="648" text-anchor="middle" fill="#57534E" font-size="12">Scores query-document pairs for relevance refinement</text>
+                            <text x="600" y="663" text-anchor="middle" fill="#57534E" font-family="JetBrains Mono" font-size="11">ms-marco-MiniLM-L-6-v2 cross-encoder</text>
+
+                            <path d="M 600 670 L 600 700" stroke="#15803D" stroke-width="2" marker-end="url(#arrowgreen)"/>
+
+                            <!-- Context Injection -->
+                            <rect x="400" y="700" width="400" height="80" rx="12" fill="url(#grad2)" opacity="0.95" filter="url(#shadow)"/>
+                            <text x="600" y="730" text-anchor="middle" fill="white" font-family="Source Sans 3" font-size="17" font-weight="700">7. CONTEXT INJECTION</text>
+                            <text x="600" y="752" text-anchor="middle" fill="white" font-size="12">Top-k chunks → LLM prompt with source attribution</text>
+                            <text x="600" y="768" text-anchor="middle" fill="white" font-family="JetBrains Mono" font-size="11">Enables temporal contradiction detection</text>
+
+                            <defs>
+                                <marker id="arrowgreen" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto">
+                                    <polygon points="0 0, 10 5, 0 10" fill="#15803D"/>
+                                </marker>
+                            </defs>
+
+                            <!-- Example box -->
+                            <rect x="50" y="200" width="300" height="280" rx="10" fill="#FFF9F5" stroke="#EA580C" stroke-width="2" stroke-dasharray="5,5" filter="url(#shadow)"/>
+                            <text x="200" y="228" text-anchor="middle" fill="#EA580C" font-family="Source Sans 3" font-size="14" font-weight="700">Example: Contradiction Detection</text>
+                            
+                            <text x="70" y="255" fill="#292524" font-size="11" font-weight="600">Input (2026):</text>
+                            <text x="70" y="273" fill="#57534E" font-size="10">"We need to destroy Iran's nuclear</text>
+                            <text x="70" y="288" fill="#57534E" font-size="10">capabilities immediately."</text>
+                            
+                            <text x="70" y="315" fill="#292524" font-size="11" font-weight="600">Query Qdrant:</text>
+                            <text x="70" y="333" fill="#57534E" font-family="JetBrains Mono" font-size="9">filter: {source: "Speaker X",</text>
+                            <text x="70" y="348" fill="#57534E" font-family="JetBrains Mono" font-size="9">         topic: "Iran nuclear"}</text>
+                            
+                            <text x="70" y="375" fill="#292524" font-size="11" font-weight="600">Retrieved (2025):</text>
+                            <text x="70" y="393" fill="#15803D" font-size="10">"We successfully destroyed all of</text>
+                            <text x="70" y="408" fill="#15803D" font-size="10">Iran's nuclear weapons in 2025."</text>
+                            
+                            <text x="70" y="435" fill="#EA580C" font-size="11" font-weight="700">→ CONTRADICTION DETECTED</text>
+                            <text x="70" y="453" fill="#57534E" font-size="9">Temporal gap: 1 year</text>
+                            <text x="70" y="468" fill="#57534E" font-size="9">Severity score: 9.2/10</text>
+                        </svg>
+                    </div>
+                </div>
+
+                <!-- Level 2: Analysis Engine -->
+                <div id="analysis" class="diagram-content">
+                    <div class="diagram-container">
+                        <svg class="diagram" viewBox="0 0 1200 900" xmlns="http://www.w3.org/2000/svg">
+                            <rect width="1200" height="900" fill="#FBF8F3"/>
+                            
+                            <text x="600" y="40" text-anchor="middle" fill="#292524" font-family="Crimson Pro" font-size="28" font-weight="700">4-Layer Analysis Engine (Level 2)</text>
+
+                            <!-- Layer 1: Syntactic -->
+                            <rect x="50" y="80" width="540" height="180" rx="12" fill="#F5F1E8" stroke="#7C2D12" stroke-width="2" filter="url(#shadow)"/>
+                            <text x="320" y="110" text-anchor="middle" fill="#7C2D12" font-family="Source Sans 3" font-size="17" font-weight="700">LAYER 1: SYNTACTIC ANALYSIS</text>
+                            <text x="320" y="132" text-anchor="middle" fill="#57534E" font-family="JetBrains Mono" font-size="12">spaCy Dependency Parser</text>
+                            
+                            <rect x="70" y="145" width="500" height="105" rx="8" fill="#FEFDFB"/>
+                            <text x="90" y="165" fill="#292524" font-size="12" font-weight="600">Techniques:</text>
+                            <text x="90" y="183" fill="#57534E" font-size="11">• Part-of-speech tagging (NOUN, VERB, ADJ patterns)</text>
+                            <text x="90" y="199" fill="#57534E" font-size="11">• Dependency tree construction (subject-verb-object)</text>
+                            <text x="90" y="215" fill="#57534E" font-size="11">• Passive voice detection (auxpass dependency)</text>
+                            <text x="90" y="231" fill="#57534E" font-size="11">• Modal verb analysis (can/should/must hierarchy)</text>
+
+                            <!-- Layer 2: Semantic -->
+                            <rect x="610" y="80" width="540" height="180" rx="12" fill="#F5F1E8" stroke="#7C2D12" stroke-width="2" filter="url(#shadow)"/>
+                            <text x="880" y="110" text-anchor="middle" fill="#7C2D12" font-family="Source Sans 3" font-size="17" font-weight="700">LAYER 2: SEMANTIC PARSING</text>
+                            <text x="880" y="132" text-anchor="middle" fill="#57534E" font-family="JetBrains Mono" font-size="12">spaCy NER + Custom Lexicons</text>
+                            
+                            <rect x="630" y="145" width="500" height="105" rx="8" fill="#FEFDFB"/>
+                            <text x="650" y="165" fill="#292524" font-size="12" font-weight="600">Techniques:</text>
+                            <text x="650" y="183" fill="#57534E" font-size="11">• Named Entity Recognition (PERSON, ORG, GPE)</text>
+                            <text x="650" y="199" fill="#57534E" font-size="11">• Presupposition triggers (factives: "stopped", "realized")</text>
+                            <text x="650" y="215" fill="#57534E" font-size="11">• Definiteness analysis (the/a patterns)</text>
+                            <text x="650" y="231" fill="#57534E" font-size="11">• Implicature detection via custom lexicon matching</text>
+
+                            <!-- Layer 3: Discourse -->
+                            <rect x="50" y="290" width="540" height="180" rx="12" fill="#F5F1E8" stroke="#EA580C" stroke-width="2" filter="url(#shadow)"/>
+                            <text x="320" y="320" text-anchor="middle" fill="#EA580C" font-family="Source Sans 3" font-size="17" font-weight="700">LAYER 3: DISCOURSE PATTERNS</text>
+                            <text x="320" y="342" text-anchor="middle" fill="#57534E" font-family="JetBrains Mono" font-size="12">NetworkX + Collocation Analysis</text>
+                            
+                            <rect x="70" y="355" width="500" height="105" rx="8" fill="#FEFDFB"/>
+                            <text x="90" y="375" fill="#292524" font-size="12" font-weight="600">Techniques:</text>
+                            <text x="90" y="393" fill="#57534E" font-size="11">• Co-occurrence matrices (which words appear together)</text>
+                            <text x="90" y="409" fill="#57534E" font-size="11">• Frame detection via bigram/trigram clustering</text>
+                            <text x="90" y="425" fill="#57534E" font-size="11">• Voice pattern analysis (who speaks, who's quoted)</text>
+                            <text x="90" y="441" fill="#57534E" font-size="11">• Strategic omission detection (expected vs present info)</text>
+
+                            <!-- Layer 4: Critical Synthesis -->
+                            <rect x="610" y="290" width="540" height="180" rx="12" fill="#F5F1E8" stroke="#15803D" stroke-width="2" filter="url(#shadow)"/>
+                            <text x="880" y="320" text-anchor="middle" fill="#15803D" font-family="Source Sans 3" font-size="17" font-weight="700">LAYER 4: CRITICAL SYNTHESIS</text>
+                            <text x="880" y="342" text-anchor="middle" fill="#57534E" font-family="JetBrains Mono" font-size="12">10-Lens Framework Application</text>
+                            
+                            <rect x="630" y="355" width="500" height="105" rx="8" fill="#FEFDFB"/>
+                            <text x="650" y="375" fill="#292524" font-size="12" font-weight="600">Integration Logic:</text>
+                            <text x="650" y="393" fill="#57534E" font-size="11">• Aggregate findings from Layers 1-3</text>
+                            <text x="650" y="409" fill="#57534E" font-size="11">• Apply 10 analytical lenses with intensity scoring</text>
+                            <text x="650" y="425" fill="#57534E" font-size="11">• Generate Bullshit Score (4-dimensional composite)</text>
+                            <text x="650" y="441" fill="#57534E" font-size="11">• Produce alternative framing + structured output</text>
+
+                            <!-- Data Flow Arrows -->
+                            <path d="M 320 260 L 320 290" stroke="#7C2D12" stroke-width="3" marker-end="url(#arrowhead)"/>
+                            <path d="M 880 260 L 880 290" stroke="#7C2D12" stroke-width="3" marker-end="url(#arrowhead)"/>
+
+                            <!-- Bottom synthesis -->
+                            <path d="M 320 470 L 600 520" stroke="#EA580C" stroke-width="2" stroke-dasharray="3,3"/>
+                            <path d="M 880 470 L 600 520" stroke="#15803D" stroke-width="2" stroke-dasharray="3,3"/>
+
+                            <rect x="350" y="520" width="500" height="100" rx="12" fill="url(#grad1)" opacity="0.95" filter="url(#shadow)"/>
+                            <text x="600" y="552" text-anchor="middle" fill="white" font-family="Source Sans 3" font-size="18" font-weight="700">FINAL OUTPUT GENERATION</text>
+                            <text x="600" y="575" text-anchor="middle" fill="white" font-size="13">5-Layer Structured Response:</text>
+                            <text x="600" y="595" text-anchor="middle" fill="white" font-size="11">Fact Extraction • Bias Deconstruction • Contradictions •</text>
+                            <text x="600" y="610" text-anchor="middle" fill="white" font-size="11">Alternative Narrative • Bullshit Score (0-10)</text>
+
+                            <!-- Example workflow -->
+                            <rect x="50" y="660" width="1100" height="180" rx="12" fill="#FFF9F5" stroke="#7C2D12" stroke-width="2" stroke-dasharray="5,5" filter="url(#shadow)"/>
+                            <text x="600" y="690" text-anchor="middle" fill="#7C2D12" font-family="Source Sans 3" font-size="16" font-weight="700">Example: Passive Voice Analysis Pipeline</text>
+                            
+                            <rect x="70" y="705" width="250" height="120" rx="8" fill="#FEFDFB" stroke="#7C2D12" stroke-width="1"/>
+                            <text x="195" y="725" text-anchor="middle" fill="#7C2D12" font-size="12" font-weight="600">Input Text</text>
+                            <text x="90" y="745" fill="#292524" font-size="10">"Protesters were confronted</text>
+                            <text x="90" y="760" fill="#292524" font-size="10">by police outside City Hall"</text>
+                            <text x="90" y="780" fill="#EA580C" font-size="9" font-style="italic">↓ Layer 1: Syntax</text>
+                            <text x="90" y="795" fill="#57534E" font-size="9">auxpass detected → passive</text>
+                            <text x="90" y="810" fill="#57534E" font-size="9">Agent hidden (by whom?)</text>
+
+                            <rect x="350" y="705" width="250" height="120" rx="8" fill="#FEFDFB" stroke="#EA580C" stroke-width="1"/>
+                            <text x="475" y="725" text-anchor="middle" fill="#EA580C" font-size="12" font-weight="600">Layer 2-3 Analysis</text>
+                            <text x="370" y="745" fill="#57534E" font-size="9">NER: "police" = ORG</text>
+                            <text x="370" y="760" fill="#57534E" font-size="9">"protesters" = GROUP</text>
+                            <text x="370" y="780" fill="#EA580C" font-size="9" font-style="italic">↓ Discourse Pattern</text>
+                            <text x="370" y="795" fill="#57534E" font-size="9">Naturalizes police action</text>
+                            <text x="370" y="810" fill="#57534E" font-size="9">Removes agency from police</text>
+
+                            <rect x="630" y="705" width="250" height="120" rx="8" fill="#FEFDFB" stroke="#15803D" stroke-width="1"/>
+                            <text x="755" y="725" text-anchor="middle" fill="#15803D" font-size="12" font-weight="600">Layer 4: Synthesis</text>
+                            <text x="650" y="745" fill="#292524" font-size="9" font-weight="600">Lenses Fired:</text>
+                            <text x="650" y="760" fill="#57534E" font-size="9">• L4: Power Beneficiary</text>
+                            <text x="650" y="775" fill="#57534E" font-size="9">• L6: Omission (who initiated?)</text>
+                            <text x="650" y="795" fill="#15803D" font-size="9" font-weight="600">Alternative:</text>
+                            <text x="650" y="810" fill="#EA580C" font-size="9">"Police confronted protesters"</text>
+
+                            <rect x="910" y="705" width="220" height="120" rx="8" fill="#FEFDFB" stroke="#7C2D12" stroke-width="1"/>
+                            <text x="1020" y="725" text-anchor="middle" fill="#7C2D12" font-size="12" font-weight="600">BS Score</text>
+                            <text x="930" y="750" fill="#57534E" font-size="9">Factual: 8/10</text>
+                            <text x="930" y="765" fill="#57534E" font-size="9">Omission: 6/10</text>
+                            <text x="930" y="780" fill="#57534E" font-size="9">Manipulation: 7/10</text>
+                            <text x="930" y="795" fill="#57534E" font-size="9">Contradiction: 0/10</text>
+                            <text x="1020" y="815" text-anchor="middle" fill="#EA580C" font-size="14" font-weight="700">Overall: 5.2/10</text>
+                        </svg>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Orchestration Deep Dive Section -->
+            <section id="orchestration">
+                <h2>LangChain & LangGraph Orchestration</h2>
+                <p style="font-size: 1.125rem; margin-bottom: 2rem; color: var(--text-muted);">
+                    Perspective AI uses LangChain's AgentExecutor framework and LangGraph's state machine for multi-agent coordination. This architecture enables parallel agent execution, shared state management, and conditional routing based on analysis results.
+                </p>
+
+                <div class="card-grid">
+                    <div class="card">
+                        <h4>LangChain AgentExecutor</h4>
+                        <p><strong>Purpose:</strong> Each specialist agent (Framing Detection, Bias Excavation, Counter-Narrative) is implemented as a LangChain AgentExecutor.</p>
+                        <p style="margin-top: 0.75rem;"><strong>Tools per agent:</strong> spaCy parser, collocation analyzer, presupposition detector, voice analyzer, LLM rewriter, fact checker—all registered as LangChain Tools.</p>
+                    </div>
+
+                    <div class="card">
+                        <h4>LangGraph State Machine</h4>
+                        <p><strong>Purpose:</strong> Manages conversation state across agents using a TypedDict schema containing input text, intermediate results, and final outputs.</p>
+                        <p style="margin-top: 0.75rem;"><strong>Conditional edges:</strong> Route based on document complexity, enabling parallel execution for long documents and sequential for short ones.</p>
+                    </div>
+
+                    <div class="card">
+                        <h4>State Persistence</h4>
+                        <p><strong>Mechanism:</strong> LangGraph checkpoints state after each node execution, enabling resume-from-failure and audit trail reconstruction.</p>
+                        <p style="margin-top: 0.75rem;"><strong>Storage:</strong> PostgreSQL backend stores serialized state for session recovery and historical analysis comparison.</p>
+                    </div>
+                </div>
+
+                <div class="highlight-box">
+                    <h4>🎯 Why This Architecture Matters</h4>
+                    <p style="margin-bottom: 0.75rem;">
+                        LangGraph's state machine pattern solves the core orchestration challenge: <strong>how do you coordinate multiple AI agents with different specializations while maintaining a coherent analytical narrative?</strong>
+                    </p>
+                    <p style="margin-bottom: 0.75rem;">
+                        Traditional sequential pipelines would bottleneck on the slowest agent. Naive parallelism loses cross-agent context. LangGraph's shared state + conditional routing gives you both: parallel execution where safe, sequential where dependencies exist, with full state visibility across all agents.
+                    </p>
+                    <p>
+                        <strong>Production benefit:</strong> Failed agent executions don't restart the entire pipeline—checkpoint recovery means you only re-run from the failed node, critical for cost management with expensive LLM calls.
+                    </p>
+                </div>
+            </section>
+
+            <!-- Tech Stack -->
+            <section id="tech-stack">
+                <h2>Technology Stack</h2>
+
+                <h3>AI & Machine Learning</h3>
+                <div class="tech-grid">
+                    <div class="tech-item">
+                        <div class="tech-label">LLM Orchestration</div>
+                        <div class="tech-value">LangChain + LangGraph</div>
+                        <div class="tech-desc">Multi-agent workflow with TypedDict state management, conditional routing, and checkpoint-based recovery</div>
+                    </div>
+
+                    <div class="tech-item">
+                        <div class="tech-label">Primary LLMs (SaaS)</div>
+                        <div class="tech-value">Claude Sonnet 4 • GPT-4 Turbo</div>
+                        <div class="tech-desc">Multi-LLM ensemble for analysis diversity and cross-validation</div>
+                    </div>
+
+                    <div class="tech-item">
+                        <div class="tech-label">Private LLMs</div>
+                        <div class="tech-value">Ollama (Mistral • Llama 3)</div>
+                        <div class="tech-desc">On-premise inference with zero data egress for regulated environments</div>
+                    </div>
+
+                    <div class="tech-item">
+                        <div class="tech-label">NLP Framework</div>
+                        <div class="tech-value">spaCy 3.7+</div>
+                        <div class="tech-desc">Dependency parsing, named entity recognition, POS tagging, custom pattern matching with Matcher API</div>
+                    </div>
+
+                    <div class="tech-item">
+                        <div class="tech-label">Vector Database</div>
+                        <div class="tech-value">Qdrant</div>
+                        <div class="tech-desc">High-performance vector similarity search with metadata filtering for temporal contradiction detection</div>
+                    </div>
+
+                    <div class="tech-item">
+                        <div class="tech-label">Embeddings</div>
+                        <div class="tech-value">sentence-transformers</div>
+                        <div class="tech-desc">all-MiniLM-L6-v2 for semantic embeddings (384-dim), ms-marco cross-encoder for reranking</div>
+                    </div>
+                </div>
+
+                <h3>Backend & Infrastructure</h3>
+                <div class="tech-grid">
+                    <div class="tech-item">
+                        <div class="tech-label">API Framework</div>
+                        <div class="tech-value">FastAPI (Python 3.11)</div>
+                        <div class="tech-desc">Async API with Pydantic validation, automatic OpenAPI docs, WebSocket support for streaming</div>
+                    </div>
+
+                    <div class="tech-item">
+                        <div class="tech-label">Serverless Compute</div>
+                        <div class="tech-value">AWS Lambda</div>
+                        <div class="tech-desc">Event-driven functions for scalable analysis execution, cold start optimization via Lambda layers</div>
+                    </div>
+
+                    <div class="tech-item">
+                        <div class="tech-label">Workflow Orchestration</div>
+                        <div class="tech-value">AWS Step Functions</div>
+                        <div class="tech-desc">State machine for multi-step pipelines with error handling, retries, and exponential backoff</div>
+                    </div>
+
+                    <div class="tech-item">
+                        <div class="tech-label">Relational Database</div>
+                        <div class="tech-value">PostgreSQL 15</div>
+                        <div class="tech-desc">User data, analysis results, LangGraph state checkpoints, audit trails with JSONB columns</div>
+                    </div>
+
+                    <div class="tech-item">
+                        <div class="tech-label">Caching Layer</div>
+                        <div class="tech-value">Redis</div>
+                        <div class="tech-desc">Session management, API response caching, rate limiting counters</div>
+                    </div>
+
+                    <div class="tech-item">
+                        <div class="tech-label">Container Runtime</div>
+                        <div class="tech-value">Docker + Docker Compose</div>
+                        <div class="tech-desc">Local development environment and private deployment containerization with multi-stage builds</div>
+                    </div>
+                </div>
+
+                <h3>Frontend & User Experience</h3>
+                <div class="tech-grid">
+                    <div class="tech-item">
+                        <div class="tech-label">UI Framework</div>
+                        <div class="tech-value">React 18 + TypeScript</div>
+                        <div class="tech-desc">Type-safe component architecture with React Query for server state sync</div>
+                    </div>
+
+                    <div class="tech-item">
+                        <div class="tech-label">Styling</div>
+                        <div class="tech-value">Tailwind CSS</div>
+                        <div class="tech-desc">Utility-first CSS with custom design tokens for brand consistency</div>
+                    </div>
+
+                    <div class="tech-item">
+                        <div class="tech-label">State Management</div>
+                        <div class="tech-value">React Query + Zustand</div>
+                        <div class="tech-desc">Server state via React Query, client state via Zustand for global UI state</div>
+                    </div>
+
+                    <div class="tech-item">
+                        <div class="tech-label">Data Visualization</div>
+                        <div class="tech-value">D3.js + Recharts</div>
+                        <div class="tech-desc">Interactive charts for Bullshit Score breakdown, lens activation heatmaps, historical trends</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- The Ten Lenses -->
+            <section id="lenses">
+                <h2>The Ten Analytical Lenses</h2>
+                <p style="font-size: 1.125rem; margin-bottom: 2rem; color: var(--text-muted);">
+                    Each lens targets a specific type of narrative distortion. Not all lenses fire on every input—the system reports which activate, with intensity scoring and textual evidence.
+                </p>
+
+                <div class="lenses-grid">
+                    <div class="lens-item">
+                        <span class="lens-number">1</span>
+                        <span class="lens-name">Logic & Physics Consistency</span>
+                        <div class="lens-desc">Detects claims that violate logical coherence or physical laws (e.g., "destroyed all nukes" then "need to destroy their nukes").</div>
+                    </div>
+
+                    <div class="lens-item">
+                        <span class="lens-number">2</span>
+                        <span class="lens-name">Language Complexity as Camouflage</span>
+                        <div class="lens-desc">Identifies unnecessarily complex language used to obscure simple facts or avoid accountability.</div>
+                    </div>
+
+                    <div class="lens-item">
+                        <span class="lens-number">3</span>
+                        <span class="lens-name">Financial Beneficiary</span>
+                        <div class="lens-desc">Maps who stands to gain financially from the framing of events or policies described.</div>
+                    </div>
+
+                    <div class="lens-item">
+                        <span class="lens-number">4</span>
+                        <span class="lens-name">Power Beneficiary</span>
+                        <div class="lens-desc">Analyzes who gains or maintains power through the narrative structure and voice distribution.</div>
+                    </div>
+
+                    <div class="lens-item">
+                        <span class="lens-number">5</span>
+                        <span class="lens-name">Fear & Insecurity Beneficiary</span>
+                        <div class="lens-desc">Detects fear-based framing and identifies who benefits from heightened public anxiety.</div>
+                    </div>
+
+                    <div class="lens-item">
+                        <span class="lens-number">6</span>
+                        <span class="lens-name">Omission Analysis</span>
+                        <div class="lens-desc">Identifies strategic gaps—missing WHO, WHY, HOW, or WHEN that shape interpretation through absence.</div>
+                    </div>
+
+                    <div class="lens-item">
+                        <span class="lens-number">7</span>
+                        <span class="lens-name">Non-Dominant Voice</span>
+                        <div class="lens-desc">Examines whose perspectives are centered versus marginalized in the text.</div>
+                    </div>
+
+                    <div class="lens-item">
+                        <span class="lens-number">8</span>
+                        <span class="lens-name">Historical Echo</span>
+                        <div class="lens-desc">Detects linguistic patterns that mirror historical propaganda or manipulation tactics.</div>
+                    </div>
+
+                    <div class="lens-item">
+                        <span class="lens-number">9</span>
+                        <span class="lens-name">Resource Contradiction</span>
+                        <div class="lens-desc">Identifies claims about resource scarcity or competition that don't match documented evidence.</div>
+                    </div>
+
+                    <div class="lens-item">
+                        <span class="lens-number">10</span>
+                        <span class="lens-name">Conflation as Silencing</span>
+                        <div class="lens-desc">Detects when legitimate criticism is deliberately mislabeled to shut down discourse.</div>
+                    </div>
+                </div>
+
+                <h3>Output Structure</h3>
+                <p style="margin-bottom: 1.5rem;">For every analyzed text, Perspective AI produces a structured five-layer output:</p>
+
+                <div class="card-grid">
+                    <div class="card">
+                        <h4>1. Fact Extraction</h4>
+                        <p>Isolates verifiable claims from opinion, separating what can be fact-checked from interpretive framing.</p>
+                    </div>
+
+                    <div class="card">
+                        <h4>2. Bias Deconstruction</h4>
+                        <p>Reports which analytical lenses fired, with intensity scores (0-10) and supporting textual evidence citations.</p>
+                    </div>
+
+                    <div class="card">
+                        <h4>3. Contradiction Detection</h4>
+                        <p>Cross-references current text against historical statements from the same source via Qdrant vector search with temporal filtering.</p>
+                    </div>
+
+                    <div class="card">
+                        <h4>4. Alternative Narrative</h4>
+                        <p>Generates a neutral rewrite using the same facts but different linguistic framing choices, demonstrating how the story could be told without manipulation.</p>
+                    </div>
+
+                    <div class="card">
+                        <h4>5. Bullshit Score (0-10)</h4>
+                        <p>Composite rating across four dimensions:</p>
+                        <ul style="margin-top: 0.5rem;">
+                            <li><strong>Factual Accuracy</strong> — ratio of verifiable to stated claims</li>
+                            <li><strong>Omission Severity</strong> — amount of critical missing context</li>
+                            <li><strong>Manipulation Intensity</strong> — number and strength of lens activations</li>
+                            <li><strong>Contradiction Index</strong> — degree of self-contradiction</li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ML Roadmap -->
+            <section id="ml-roadmap">
+                <h2>Version 2: Classical ML Enhancements</h2>
+                <p style="font-size: 1.125rem; margin-bottom: 2rem; color: var(--text-muted);">
+                    Perspective AI v1 is LLM orchestration with symbolic NLP. Version 2 adds supervised machine learning at strategic chokepoints to improve accuracy, reduce latency, and enable active learning.
+                </p>
+
+                <div class="v2-card">
+                    <div class="v2-badge">Planned Enhancement</div>
+                    <h3 style="color: var(--primary); margin-bottom: 1rem;">Hybrid Architecture: LLMs + Classical ML</h3>
+                    <p style="color: var(--text-muted); margin-bottom: 1.5rem;">
+                        The following ML models would complement (not replace) the existing LLM-based analysis, creating a two-tier system: fast ML classifiers for filtering and scoring, deep LLM reasoning for nuanced analysis.
+                    </p>
+                </div>
+
+                <div class="card-grid">
+                    <div class="card">
+                        <h4>1. Lens Classification Model</h4>
+                        <p><strong>Purpose:</strong> Pre-filter which of the 10 analytical lenses are likely to fire before running full LLM analysis.</p>
+                        <p style="margin-top: 0.75rem;"><strong>Architecture:</strong> XGBoost multi-label classifier</p>
+                        <p style="margin-top: 0.5rem;"><strong>Features:</strong> TF-IDF vectors, linguistic features (passive voice %, modal verb counts), embedding cluster assignments</p>
+                        <p style="margin-top: 0.5rem;"><strong>Training data:</strong> Labeled corpus of 5,000+ analyzed articles with lens activation ground truth</p>
+                        <p style="margin-top: 0.5rem;"><strong>Value:</strong> Reduces LLM calls by 40% by skipping lenses with <0.3 probability</p>
+                        <div style="margin-top: 1rem;">
+                            <span class="badge outline">XGBoost</span>
+                            <span class="badge outline">Multi-Label</span>
+                            <span class="badge outline">Feature Engineering</span>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <h4>2. Contradiction Scorer</h4>
+                        <p><strong>Purpose:</strong> Fine-tuned semantic similarity model specifically for contradiction detection.</p>
+                        <p style="margin-top: 0.75rem;"><strong>Architecture:</strong> Fine-tuned sentence-transformers cross-encoder</p>
+                        <p style="margin-top: 0.5rem;"><strong>Base model:</strong> all-MiniLM-L6-v2 fine-tuned on SNLI + MultiNLI + custom political contradiction dataset</p>
+                        <p style="margin-top: 0.5rem;"><strong>Output:</strong> 0-1 contradiction probability score, replacing basic cosine similarity</p>
+                        <p style="margin-top: 0.5rem;"><strong>Value:</strong> Qdrant returns candidates; ML model provides precise contradiction scoring</p>
+                        <div style="margin-top: 1rem;">
+                            <span class="badge outline">Sentence Transformers</span>
+                            <span class="badge outline">Transfer Learning</span>
+                            <span class="badge outline">Fine-Tuning</span>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <h4>3. Framing Detection Classifier</h4>
+                        <p><strong>Purpose:</strong> Automated detection of discourse frames (crisis/opportunity, security/humanitarian, etc.)</p>
+                        <p style="margin-top: 0.75rem;"><strong>Architecture:</strong> BERT-based sequence classifier</p>
+                        <p style="margin-top: 0.5rem;"><strong>Classes:</strong> Multi-class across 15+ common political/media frames</p>
+                        <p style="margin-top: 0.5rem;"><strong>Training:</strong> Manually labeled corpus of news articles across diverse sources</p>
+                        <p style="margin-top: 0.5rem;"><strong>Value:</strong> Replaces manual collocation analysis with learned frame patterns</p>
+                        <div style="margin-top: 1rem;">
+                            <span class="badge outline">BERT</span>
+                            <span class="badge outline">Sequence Classification</span>
+                            <span class="badge outline">Hugging Face</span>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <h4>4. Source Credibility Model</h4>
+                        <p><strong>Purpose:</strong> Learn credibility patterns from historical analysis to weight contradictions by source reliability.</p>
+                        <p style="margin-top: 0.75rem;"><strong>Architecture:</strong> LightGBM gradient boosting</p>
+                        <p style="margin-top: 0.5rem;"><strong>Features:</strong> Publication history, fact-check record, correction frequency, lens activation patterns, average BS scores</p>
+                        <p style="margin-top: 0.5rem;"><strong>Online learning:</strong> Model updates incrementally as new analyses complete</p>
+                        <p style="margin-top: 0.5rem;"><strong>Value:</strong> Prioritize contradictions from historically reliable sources</p>
+                        <div style="margin-top: 1rem;">
+                            <span class="badge outline">LightGBM</span>
+                            <span class="badge outline">Online Learning</span>
+                            <span class="badge outline">Feature Engineering</span>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <h4>5. Active Learning Pipeline</h4>
+                        <p><strong>Purpose:</strong> Intelligently route documents to human review vs. auto-analysis based on model uncertainty.</p>
+                        <p style="margin-top: 0.75rem;"><strong>Strategy:</strong> Uncertainty sampling with ensemble disagreement</p>
+                        <p style="margin-top: 0.5rem;"><strong>Trigger:</strong> When Claude Sonnet 4 and GPT-4 outputs diverge significantly (>30% lens agreement), flag for human analyst</p>
+                        <p style="margin-top: 0.5rem;"><strong>Value:</strong> Efficient allocation of human expertise; focus on edge cases</p>
+                        <div style="margin-top: 1rem;">
+                            <span class="badge outline">Active Learning</span>
+                            <span class="badge outline">Uncertainty Sampling</span>
+                            <span class="badge outline">Human-in-Loop</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="highlight-box" style="margin-top: 2rem;">
+                    <h4>🎯 Why Hybrid Architecture > Pure LLM</h4>
+                    <p style="margin-bottom: 0.75rem;">
+                        <strong>Cost efficiency:</strong> LLM calls for 10-lens analysis on a 2,000-word article cost ~$0.15-0.20. ML pre-filtering reduces this to $0.08-0.10 by skipping irrelevant lenses. At 10,000 analyses/month, that's $700-1,200 savings.
+                    </p>
+                    <p style="margin-bottom: 0.75rem;">
+                        <strong>Latency:</strong> XGBoost inference is <50ms. Fine-tuned BERT is ~200ms. LLM calls are 3-8 seconds. ML models provide instant feedback for interactive use cases.
+                    </p>
+                    <p>
+                        <strong>Accuracy:</strong> Task-specific fine-tuned models outperform general-purpose LLMs on narrow classification tasks. Contradiction detection via fine-tuned cross-encoder beats Claude/GPT-4 zero-shot by 12-15% F1 on labeled test sets.
+                    </p>
+                </div>
+
+                <div class="card" style="margin-top: 2rem; border: 2px solid var(--primary);">
+                    <h4>Interview Positioning: LLM Orchestration vs Classical ML</h4>
+                    <p style="margin-bottom: 1rem;">
+                        "Perspective AI v1 is LLM orchestration with symbolic NLP—the ML is in the embeddings and pre-trained spaCy models, not custom-trained classifiers. That's the right starting point because it lets you validate the product-market fit without ML engineering overhead.
+                    </p>
+                    <p style="margin-bottom: 1rem;">
+                        Version 2 adds supervised ML at three strategic chokepoints: lens classification (XGBoost) to pre-filter analysis paths, contradiction scoring (fine-tuned sentence-transformers) to improve temporal detection accuracy, and framing detection (BERT classifier) to automate what's currently done via collocation analysis.
+                    </p>
+                    <p>
+                        This creates a hybrid architecture where classical ML handles classification and scoring tasks, and LLMs handle reasoning and generation. That's the pattern you see in production AI systems—not pure LLM, not pure ML, but the right tool for each layer."
+                    </p>
+                </div>
+            </section>
+
+            <!-- Deployment Modes -->
+            <section id="deployment">
+                <h2>Dual Deployment Architecture</h2>
+                <p style="font-size: 1.125rem; margin-bottom: 2rem; color: var(--text-muted);">
+                    Perspective AI addresses the enterprise data sovereignty challenge with two deployment modes providing identical analytical capability under different trust boundaries.
+                </p>
+
+                <div class="deployment-grid">
+                    <div class="deployment-card">
+                        <div class="deployment-tag">Public SaaS</div>
+                        <h3>Cloud-Native Deployment</h3>
+                        <p style="margin-bottom: 1.5rem; color: var(--text-muted);">Frontier model performance with managed infrastructure.</p>
+                        
+                        <h4 style="font-size: 1rem; margin-bottom: 0.75rem;">Stack</h4>
+                        <ul>
+                            <li>Claude Sonnet 4 + GPT-4 Turbo (multi-LLM ensemble)</li>
+                            <li>Anthropic/OpenAI API endpoints</li>
+                            <li>AWS Lambda + Step Functions orchestration</li>
+                            <li>Managed Qdrant Cloud</li>
+                            <li>AWS RDS PostgreSQL with automated backups</li>
+                        </ul>
+
+                        <h4 style="font-size: 1rem; margin: 1.5rem 0 0.75rem;">Use Cases</h4>
+                        <ul>
+                            <li>Media analysis and fact-checking</li>
+                            <li>Public discourse monitoring</li>
+                            <li>Non-sensitive document review</li>
+                            <li>Research and academic analysis</li>
+                        </ul>
+                    </div>
+
+                    <div class="deployment-card private">
+                        <div class="deployment-tag private">Private On-Premise</div>
+                        <h3>Air-Gapped Deployment</h3>
+                        <p style="margin-bottom: 1.5rem; color: var(--text-muted);">Complete data sovereignty with zero egress to external APIs.</p>
+                        
+                        <h4 style="font-size: 1rem; margin-bottom: 0.75rem;">Stack</h4>
+                        <ul>
+                            <li>Ollama (Mistral 7B + Llama 3 8B)</li>
+                            <li>Local inference—no external API calls</li>
+                            <li>Docker Compose orchestration</li>
+                            <li>Self-hosted Qdrant container</li>
+                            <li>Local PostgreSQL instance with volume persistence</li>
+                        </ul>
+
+                        <h4 style="font-size: 1rem; margin: 1.5rem 0 0.75rem;">Use Cases</h4>
+                        <ul>
+                            <li>Financial services compliance analysis</li>
+                            <li>Legal document review (attorney-client privileged)</li>
+                            <li>Healthcare/HIPAA-compliant analysis</li>
+                            <li>Government/classified document processing</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="highlight-box" style="margin-top: 2rem;">
+                    <h4>🎯 Strategic Design Decision</h4>
+                    <p style="margin-bottom: 1rem;">
+                        The dual deployment mode directly addresses the <strong>"how do we use GenAI when our data cannot leave our boundary?"</strong> question that every client in financial services, legal, healthcare, and government asks.
+                    </p>
+                    <p style="margin-bottom: 1rem;">
+                        <strong>Trade-off accepted:</strong> The on-premise path sacrifices frontier-model capability for data sovereignty. Mistral 7B and Llama 3 8B via Ollama are not Claude Sonnet 4. For high-stakes nuanced reasoning (complex legal arguments, subtle political rhetoric), that gap matters. For many enterprise workloads (extraction, classification, structured analysis, policy compliance checking), it does not.
+                    </p>
+                    <p>
+                        <strong>The architectural answer:</strong> Same analytical framework, same agent orchestration via LangChain/LangGraph, same 10-lens methodology, same output structure—different inference endpoints. The decision is use-case specific, not a blanket "cloud vs on-prem" debate. This is the reference pattern for regulated industries.
+                    </p>
+                </div>
+            </section>
+
+            <!-- Technical Differentiators -->
+            <section>
+                <h2>Technical Differentiators</h2>
+                <div class="card-grid">
+                    <div class="card">
+                        <h4>Temporal Contradiction Detection</h4>
+                        <p>Most analysis tools work on single documents. Perspective AI maintains a vector memory of prior statements by source, enabling cross-temporal contradiction detection—a politician's statement today vs. three years ago, automatically surfaced via Qdrant metadata filtering.</p>
+                        <div style="margin-top: 1rem;">
+                            <span class="badge accent">Qdrant Vector Search</span>
+                            <span class="badge">Temporal Indexing</span>
+                            <span class="badge">Source Taxonomy</span>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <h4>Multi-LLM Orchestration</h4>
+                        <p>The SaaS deployment runs parallel analysis across Claude Sonnet 4 and GPT-4 Turbo, comparing outputs for consensus and divergence. This catches model-specific biases, improves analytical reliability, and enables active learning triggers when models disagree.</p>
+                        <div style="margin-top: 1rem;">
+                            <span class="badge accent">LangChain</span>
+                            <span class="badge">Ensemble Analysis</span>
+                            <span class="badge">Cross-Validation</span>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <h4>Hybrid Symbolic + Neural NLP</h4>
+                        <p>Beyond LLMs, Perspective AI uses spaCy for dependency parsing, custom lexicons for domain-specific framing detection, and NetworkX for voice pattern analysis—combining rule-based precision with neural flexibility.</p>
+                        <div style="margin-top: 1rem;">
+                            <span class="badge accent">spaCy 3.7</span>
+                            <span class="badge">NetworkX</span>
+                            <span class="badge">Pattern Matching</span>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <h4>Graduated Trust Architecture</h4>
+                        <p>Two deployment modes represent a graduated trust model: public cloud for non-sensitive workloads, private on-premise for regulated data. Same capability, different boundaries—the pattern enterprise clients need to safely adopt GenAI.</p>
+                        <div style="margin-top: 1rem;">
+                            <span class="badge success">Data Sovereignty</span>
+                            <span class="badge">Zero Egress</span>
+                            <span class="badge">Compliance-Ready</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <footer>
+            <p style="font-size: 1.125rem; font-weight: 600; color: var(--primary); margin-bottom: 0.5rem;">Perspective AI</p>
+            <p style="margin-bottom: 1rem;">Production agentic AI for critical discourse analysis</p>
+            <p style="font-size: 0.875rem;">
+                Built by Hassan Shuman
+            </p>
+            <p style="margin-top: 1.5rem; font-size: 0.875rem;">
+                <span class="badge">Python 3.11</span>
+                <span class="badge">FastAPI</span>
+                <span class="badge">LangChain</span>
+                <span class="badge">LangGraph</span>
+                <span class="badge">React 18</span>
+                <span class="badge">AWS Lambda</span>
+                <span class="badge">Qdrant</span>
+                <span class="badge">spaCy</span>
+                <span class="badge">Ollama</span>
+            </p>
+        </footer>
+    </div>
+
+    <script>
+        // Smooth scroll for navigation
+        document.querySelectorAll('nav a').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            });
+        });
+
+        // Diagram tab switching
+        function switchDiagram(diagramId) {
+            // Hide all diagram contents
+            document.querySelectorAll('.diagram-content').forEach(content => {
+                content.classList.remove('active');
+            });
+            
+            // Remove active class from all tabs
+            document.querySelectorAll('.diagram-tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // Show selected diagram
+            const selectedDiagram = document.getElementById(diagramId);
+            if (selectedDiagram) {
+                selectedDiagram.classList.add('active');
+            }
+            
+            // Add active class to clicked tab
+            event.target.classList.add('active');
+        }
+
+        // Intersection Observer for animations
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.animationPlayState = 'running';
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('section').forEach(section => {
+            observer.observe(section);
+        });
+    </script>
+</body>
+</html>
